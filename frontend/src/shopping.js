@@ -1,8 +1,9 @@
+import {sectionFor,detailsFor} from './catalog.js'
 // Pure helpers shared by catalog and cart.
 export function filterCatalog(products,query='',availability='all',sort='name'){
   const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const text=normalize(query).trim();
-  const rows=products.filter(p=>normalize(`${p.name} ${p.description??''} ${p.family??''} ${p.variant??''}`).includes(text)&&(availability==='all'||p.availability===availability));
+  const rows=products.filter(p=>normalize(`${p.name} ${p.description??''} ${p.family??''} ${p.variant??''} ${sectionFor(p)?.label||''} ${detailsFor(p).flat().join(' ')}`).includes(text)&&(availability==='all'||p.availability===availability));
   return rows.sort((a,b)=>{
     if(sort==='name')return Number(Boolean(b.featured))-Number(Boolean(a.featured))||a.name.localeCompare(b.name,'es');
     if(a.price==null&&b.price==null)return a.name.localeCompare(b.name,'es');

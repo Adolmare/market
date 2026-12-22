@@ -99,7 +99,11 @@ def inventory(request,pk):
         return Response(list(StockMovement.objects.filter(product__business=b).order_by('-id').values('id','product_id','product__name','delta','balance','reason','created_at')[:100]))
     if request.data.get('mode')=='variant':
         from .serializers import ProductSerializer
-        s=ProductSerializer(data={**request.data,'availability':'available'});s.is_valid(raise_exception=True)
+        s=ProductSerializer(data={**request.data,'availability':'available'},context={'business':b})
+        s.is_valid(raise_exception=True)
+        from .catalog import requires_contact
+        if requires_contact(s.validated_data.get('catalog')):
+            raise ValidationError('Crea servicios y consultas desde el catálogo.')
         stock=serializers.IntegerField(min_value=0,max_value=1000000).run_validation(request.data.get('initial_stock'))
         p=s.save(business=b,stock=stock)
         StockMovement.objects.create(product=p,delta=stock,balance=stock,reason='Existencias iniciales de variante')

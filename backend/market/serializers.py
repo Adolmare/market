@@ -44,12 +44,38 @@ class BusinessSerializer(serializers.ModelSerializer):
         fields=['id','category','category_name','name','description','address','phone','logo','cover','hours','approved','featured','supplier_info']
         read_only_fields=['approved']
 class ProductSerializer(serializers.ModelSerializer):
+    catalog = serializers.JSONField(required=False)
+
+    def validate_catalog(self, value):
+        from .catalog import PROFILES
+        if value == {}:
+            return {}
+        if not isinstance(value, dict) or set(value) != {'section', 'details'}:
+            raise serializers.ValidationError('Ficha de catálogo inválida.')
+        if self.instance and value == self.instance.catalog:
+            return value
+        business = self.instance.business if self.instance else self.context.get('business')
+        profile = PROFILES.get(business.category.name, {}) if business else {}
+        section = next((s for s in profile.get('sections', []) if s['key'] == value['section']), None)
+        if not section:
+            raise serializers.ValidationError('La sección no corresponde a este negocio.')
+        data = value['details']
+        if not isinstance(data, dict) or not set(data).issubset(section['fields']):
+            raise serializers.ValidationError('Características no válidas para la sección.')
+        if any(not isinstance(v, str) or len(v) > 80 for v in data.values()):
+            raise serializers.ValidationError('Cada característica admite hasta 80 caracteres.')
+        return {'section': section['key'], 'details': {k:v.strip() for k,v in data.items() if v.strip()}}
+
     image=serializers.ImageField(required=False,validators=[validate_photo])
     delivery_fee=serializers.SerializerMethodField()
     can_order=serializers.SerializerMethodField()
     discount_percent=serializers.IntegerField(min_value=0,max_value=100,required=False)
     def get_delivery_fee(self,obj): return default_fee(obj.business)
     def validate(self,d):
+        from .catalog import requires_contact
+        if requires_contact(d.get('catalog', getattr(self.instance, 'catalog', {}))):
+            if d.get('availability', getattr(self.instance, 'availability', 'ask')) != 'unavailable':
+                d['availability'] = 'ask'
         start=d.get('discount_start',getattr(self.instance,'discount_start',None)); end=d.get('discount_end',getattr(self.instance,'discount_end',None))
         if start and end and start>=end: raise serializers.ValidationError('Fechas de promoción inválidas.')
         return d
@@ -58,14 +84,18 @@ class ProductSerializer(serializers.ModelSerializer):
         if self.context.get('public'):
             data['featured']=bool(getattr(obj,'featured',False));data['original_price']=obj.price;data['price']=effective_price(obj);data['name']=product_name(obj)
             data.pop('stock',None);data.pop('low_stock',None);data.pop('sku',None)
-            if obj.stock==0: data['availability']='unavailable'
+            if obj.requires_contact:
+                if obj.availability != 'unavailable':
+                    data['availability'] = 'ask'
+            elif obj.stock == 0:
+                data['availability'] = 'unavailable'
         return data
     def get_can_order(self,obj):
-        return obj.active and not obj.moderation_blocked and obj.business.approved and obj.availability==Product.Availability.AVAILABLE and obj.price is not None and obj.stock!=0 and is_open(obj.business)
+        return not obj.requires_contact and obj.active and not obj.moderation_blocked and obj.business.approved and obj.availability==Product.Availability.AVAILABLE and obj.price is not None and obj.stock!=0 and is_open(obj.business)
     business_name=serializers.CharField(source='business.name',read_only=True)
     class Meta:
         model=Product
-        fields=['id','business','business_name','name','description','price','availability','active','image','delivery_fee','can_order','sku','family','variant','stock','low_stock','discount_percent','discount_start','discount_end','moderation_blocked']
+        fields=['id','business','business_name','name','description','price','availability','active','image','delivery_fee','can_order','sku','family','variant','stock','low_stock','discount_percent','discount_start','discount_end','moderation_blocked','catalog']
         read_only_fields=['business','stock','moderation_blocked']
 class InquirySerializer(serializers.ModelSerializer):
     business_name=serializers.CharField(source='business.name',read_only=True)
@@ -79,6 +109,8 @@ class InquirySerializer(serializers.ModelSerializer):
         if not business.approved: raise serializers.ValidationError('Negocio no disponible.')
         if business.owner_id==self.context['request'].user.id: raise serializers.ValidationError('No puedes consultar tu propio negocio.')
         if product and (product.business_id!=business.id or (not product.active or product.moderation_blocked)): raise serializers.ValidationError('Producto inválido.')
+        if product and product.requires_contact:
+            raise serializers.ValidationError('Contacta al negocio por mensajes para esta solicitud.')
         if attrs.get('quantity',1)>1000: raise serializers.ValidationError('Máximo 1000 unidades.')
         return attrs
 class QuoteSerializer(serializers.Serializer):

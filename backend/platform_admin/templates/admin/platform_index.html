@@ -1,0 +1,16 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module" style="padding:16px;margin-bottom:18px">
+<h2>Indicadores globales · solo superadministradores</h2>
+<form method="get"><label>Desde <input type="date" name="start" value="{{ date_start }}"></label> <label>Hasta <input type="date" name="end" value="{{ date_end }}"></label> <button type="submit">Consultar periodo</button></form>{% if range_error %}<p role="alert">{{ range_error }}</p>{% endif %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">
+{% for key,value in platform_metrics %}<div style="border:1px solid var(--hairline-color);border-radius:8px;padding:12px"><small>{{ key }}</small><p style="font-size:22px;margin:8px 0">{{ value }}</p></div>{% endfor %}
+</div><p>GMV: total de pedidos entregados, incluye domicilios; no equivale a ingresos cobrados.</p>
+<h2>Pedidos por día (fecha de creación)</h2><div style="max-height:300px;overflow:auto">{% for item in chart %}<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:100px">{{ item.date|date:"Y-m-d" }}</span><div style="flex:1;background:var(--hairline-color);height:10px"><div style="height:10px;background:#176344;width:{{ item.width }}%"></div></div><span>{{ item.n }}</span></div>{% endfor %}</div>
+<h2>Pedidos por estado</h2>{% for row in order_counts %}<p>{{ row.status }}: {{ row.count }}</p>{% empty %}<p>Sin pedidos.</p>{% endfor %}
+<h2>Ingresos de la plataforma (COP)</h2>{% for row in revenue_totals %}<p>{{ row.state }}: {{ row.total }}</p>{% empty %}<p>Sin movimientos.</p>{% endfor %}
+<h2>Auditoría de acciones administrativas recientes</h2>{% for row in audit_rows %}<p>{{ row.action_time }} · {{ row.user }} · {{ row.object_repr }} · {{ row.get_change_message }}</p>{% empty %}<p>Sin acciones.</p>{% endfor %}
+<h2>Eventos de seguridad y operación</h2>{% for row in security_rows %}<p>{{ row.created_at }} · {{ row.severity }} · {{ row.action }} · {{ row.actor|default:'Sistema' }} · {{ row.business|default:'—' }} · ref {{ row.request_id }}</p>{% empty %}<p>Sin eventos.</p>{% endfor %}
+</div>
+{{ block.super }}
+{% endblock %}

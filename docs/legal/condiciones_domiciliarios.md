@@ -1,0 +1,13 @@
+# Condiciones e información para domiciliarios — plantilla para revisión laboral
+
+**Estado:** BORRADOR. No utilizar como contrato. La modalidad no está predeterminada.
+
+Antes de activar a una persona domiciliaria se debe establecer, mediante análisis jurídico de la realidad operativa, si la relación es dependiente y subordinada o independiente y autónoma, identificar a la empresa que asume las obligaciones como plataforma digital de reparto y documentar el acuerdo aplicable. No basta con que el usuario marque una casilla.
+
+La información previa debe explicar en lenguaje claro la modalidad, contraparte contractual, remuneración y forma de cálculo, gastos, equipos, cobertura de riesgos, seguridad social, mecanismos de soporte, condiciones de acceso a pedidos, uso de sistemas automatizados de supervisión/decisión, motivos de restricciones, revisión humana y canales de reclamación. Debe existir un mecanismo de reconocimiento de identidad que respete habeas data.
+
+Si la modalidad aplicable es independiente/autónoma, revisar la concurrencia legal de aportes a salud y pensión (60% empresa de plataforma / 40% trabajador) y la cobertura de riesgos laborales a cargo de la empresa, además de las reglas de ingreso base de cotización y PILA. Si es dependiente, aplicar las reglas laborales y de seguridad social correspondientes. El Decreto 991 de 2026 desarrolla afiliación ARL, reporte de ingresos y tiempo efectivo, novedades, accidentes, capacitación, elementos de protección y recaudo por PILA. Sus obligaciones sustantivas de cotización, retención, reporte y recaudo se sujetan al término legal que comienza con la certificación oficial de plena operatividad de los ajustes de PILA y demás sistemas; confirmar la fecha oficial antes de activar liquidaciones. El software no calcula ni sustituye una liquidación legal de aportes.
+
+SahaGo debe preparar el reporte mensual de ingresos y tiempo efectivo y la información trimestral exigida para el registro ante el Ministerio del Trabajo, según el procedimiento vigente y su fecha de exigibilidad. La app conserva sesiones de conexión y duración estimada de entregas; estos indicadores no son por sí solos una liquidación certificada del tiempo efectivo y deben contrastarse con la realidad del servicio.
+
+Registrar y gestionar incidentes/accidentes, afiliación y novedades ARL, capacitación y entrega/acuse de elementos de protección personal, además de los deberes SG-SST aplicables. No imponer exclusividad en una relación independiente/autónoma. Garantizar descanso, no discriminación y revisión humana de decisiones automatizadas que afecten acceso a pedidos, ingresos, seguridad o continuidad.

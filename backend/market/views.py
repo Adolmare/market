@@ -107,7 +107,7 @@ class BusinessView(viewsets.ReadOnlyModelViewSet):
         from django.utils import timezone
         now=timezone.now()
         featured=Campaign.objects.filter(business_id=OuterRef('pk'),product__isnull=True,active=True,starts_at__lte=now,ends_at__gt=now)
-        qs=Business.objects.filter(approved=True).annotate(featured=Exists(featured)).select_related('legal_profile').order_by('-featured','name')
+        qs=Business.objects.filter(approved=True).annotate(featured=Exists(featured)).select_related('legal_profile','category').order_by('-featured','name')
         if getattr(settings,'PRODUCTION',False):qs=qs.filter(legal_profile__verified=True)
         q=self.request.query_params.get('q','').strip()
         category=self.request.query_params.get('category','')
@@ -126,8 +126,8 @@ class MyBusinessView(viewsets.ModelViewSet):
     serializer_class=BusinessSerializer
     http_method_names=['get','post','patch','head','options']
     def get_queryset(self):
-        qs=Business.objects.filter(owner=self.request.user).select_related('legal_profile').order_by('name')
-        return qs.select_for_update() if self.request.method=='PATCH' else qs
+        qs=Business.objects.filter(owner=self.request.user).select_related('legal_profile','category').order_by('name')
+        return qs.select_for_update(of=('self',)) if self.request.method=='PATCH' else qs
     @transaction.atomic
     def partial_update(self,request,*args,**kwargs): return super().partial_update(request,*args,**kwargs)
     def perform_create(self,serializer): serializer.save(owner=self.request.user,approved=False)
@@ -139,7 +139,7 @@ class MyBusinessView(viewsets.ModelViewSet):
     def products(self,request,pk=None):
         business=self.get_object()
         if request.method=='GET': return Response(ProductSerializer(business.products.select_related("business").all(),many=True,context=self.get_serializer_context()).data)
-        s=ProductSerializer(data=request.data); s.is_valid(raise_exception=True); s.save(business=business)
+        s=ProductSerializer(data=request.data,context={'business':business}); s.is_valid(raise_exception=True); s.save(business=business)
         return Response(s.data,status=201)
 class MyProductView(viewsets.ModelViewSet):
     serializer_class=ProductSerializer
@@ -182,7 +182,7 @@ class InquiryView(viewsets.ModelViewSet):
         validate_business(obj.business,s.validated_data)
         product=Product.objects.select_for_update().get(pk=obj.product_id) if obj.product_id else None
         if product:
-            if not product.active or product.moderation_blocked: raise ValidationError('Producto no disponible.')
+            if product.requires_contact or not product.active or product.moderation_blocked: raise ValidationError('Producto no disponible.')
             check_stock(product,obj.quantity)
         order=Order.objects.create(inquiry=obj,customer=request.user,business=obj.business,item_description=product_name(product) if product else obj.message,quantity=obj.quantity,unit_price=obj.unit_price,delivery_fee=obj.delivery_fee,total=obj.quantity*obj.unit_price+obj.delivery_fee,**s.validated_data)
         if product: reserve_item(order,product,obj.quantity,obj.unit_price)
@@ -198,7 +198,7 @@ class OrderView(viewsets.ReadOnlyModelViewSet):
         product=get_object_or_404(Product.objects.select_for_update().select_related('business'),pk=d['product'],active=True,moderation_blocked=False,business__approved=True)
         if product.business.owner_id==request.user.id:
             raise ValidationError('No puedes comprar en tu propio negocio.')
-        if product.availability!=Product.Availability.AVAILABLE or product.price is None:
+        if product.requires_contact or product.availability!=Product.Availability.AVAILABLE or product.price is None:
             raise ValidationError('Consulta la disponibilidad antes de comprar.')
         validate_business(product.business,d)
         check_stock(product,d['quantity'])
@@ -240,7 +240,7 @@ class OrderView(viewsets.ReadOnlyModelViewSet):
         for item in items:
             product=products[item['product']]
             if product.business_id!=business.id: raise ValidationError('El carrito debe pertenecer a un solo negocio.')
-            if not product.active or product.moderation_blocked or product.availability!=Product.Availability.AVAILABLE or product.price is None: raise ValidationError('Un producto ya no está disponible.')
+            if product.requires_contact or not product.active or product.moderation_blocked or product.availability!=Product.Availability.AVAILABLE or product.price is None: raise ValidationError('Un producto ya no está disponible.')
             check_stock(product,item['quantity'])
             prices[product.pk]=effective_price(product)
             if prices[product.pk]!=item['expected_unit_price']: return Response({'detail':'Cambió un precio. Actualiza el catálogo.'},status=409)
@@ -267,7 +267,7 @@ class OrderView(viewsets.ReadOnlyModelViewSet):
         subtotal=0
         for i in rows:
             p=products[i['product']]
-            if p.business_id!=business.id or p.availability!='available' or effective_price(p) is None: raise ValidationError('Producto no disponible.')
+            if p.requires_contact or p.business_id!=business.id or p.availability!='available' or effective_price(p) is None: raise ValidationError('Producto no disponible.')
             check_stock(p,i['quantity'])
             if effective_price(p)!=i['expected_unit_price']: raise ValidationError('Actualiza los precios del carrito.')
             subtotal+=effective_price(p)*i['quantity']

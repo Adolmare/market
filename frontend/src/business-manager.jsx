@@ -1,3 +1,5 @@
+import {profileFor,sectionFor,contactOnly,packCatalog} from './catalog.js'
+import './catalog.css'
 import React, {useEffect, useRef, useState} from 'react';
 import {Icon, categoryIcon, Empty} from './visual.jsx';
 import './business-manager.css';
@@ -34,12 +36,29 @@ function BusinessFields({business:b={},categories}) {return <>
     <Input label="Horario de atención" name="hours" defaultValue={b.hours||''} maxLength={250} placeholder="Lun. a sáb. · 8 a. m. – 6 p. m." className="bm-hours"/>
   </div></div>
 </>}
-function ProductFields({product:p={},creating=false}) {return <>
+function ProductFields({product:p={},creating=false,category}) {
+  const profile=profileFor(category)
+  const [key,setKey]=useState(p.catalog?.section||'')
+  const section=sectionFor({catalog:{section:key}})
+  const contact=section&&section.kind!=='product'
+  const options=profile.sections
+  return <>
+  {(options.length>0||p.catalog?.section)&&<div className="section-editor">
+    <label className="bm-field"><span>Sección · {category}</span>
+      <select value={key} name="sectionKey" onChange={e=>setKey(e.target.value)}>
+        <option value="">Sin sección · Catálogo general</option>
+        {p.catalog?.section&&!options.some(x=>x.key===p.catalog.section)&&<option value={p.catalog.section}>Sección anterior</option>}
+        {options.map(x=><option key={x.key} value={x.key}>{x.label}</option>)}
+      </select>
+    </label>
+    {section&&<><p>{contact?'Se gestiona por mensaje. No se agrega al carrito.':'La venta depende del precio, la disponibilidad y las existencias.'}</p>
+    <div className="bm-fields" key={key}>{section.fields.map(field=><Input key={field} label={field} name={'detail:'+field} maxLength={80} defaultValue={p.catalog?.details?.[field]||''}/>)}</div></>}
+  </div>}
   <div className="bm-fields">
     <Input label="Nombre del producto o servicio" name="name" defaultValue={p.name||''} maxLength={150} required/>
-    <Input label="SKU (opcional)" name="sku" defaultValue={p.sku||''} maxLength={80}/><Input label="Familia de variantes" name="family" defaultValue={p.family||''} maxLength={150}/><Input label="Variante (talla, color, etc.)" name="variant" defaultValue={p.variant||''} maxLength={100}/><Input label="Alerta de stock bajo" name="low_stock" type="number" min="0" defaultValue={p.low_stock??5} required/><Input label="Precio COP (opcional)" name="price" type="number" min="0" max="2147483647" step="1" defaultValue={p.price??''} placeholder="Ej. 25000"/>
+    {!contact&&<><Input label="SKU (opcional)" name="sku" defaultValue={p.sku||''} maxLength={80}/><Input label="Familia de variantes" name="family" defaultValue={p.family||''} maxLength={150}/><Input label="Variante (talla, color, etc.)" name="variant" defaultValue={p.variant||''} maxLength={100}/><Input label="Alerta de stock bajo" name="low_stock" type="number" min="0" defaultValue={p.low_stock??5} required/></>}<Input label="Precio COP (opcional)" name="price" type="number" min="0" max="2147483647" step="1" defaultValue={p.price??''} placeholder="Ej. 25000"/>
     <label className="bm-field bm-wide"><span>Descripción</span><textarea name="description" defaultValue={p.description||''} rows={3} maxLength={1000} placeholder="Detalles, características o condiciones del servicio"/></label>
-    <label className="bm-field"><span>Disponibilidad</span><select name="availability" defaultValue={p.availability||'ask'}>{Object.entries(availabilityLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+    <label className="bm-field"><span>Disponibilidad</span><select name="availability" key={key} defaultValue={contact&&p.availability!=='unavailable'?'ask':p.availability||'ask'}>{Object.entries(availabilityLabels).filter(([id])=>!contact||id!=='available').map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
     {creating&&<label className="bm-field"><span>Visibilidad</span><select name="active" defaultValue="true"><option value="true">Publicado</option><option value="false">Oculto</option></select></label>}
   </div><ImageInput name="image" label="Fotografía del artículo" src={p.image}/>
 </>}
@@ -48,7 +67,7 @@ function multipart(form) {
   for(const [key,value] of Array.from(data.entries())){
     if(value instanceof File){if(!value.size){data.delete(key);continue}if(value.size>5*1024*1024)throw new Error('La imagen supera el límite de 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(value.type))throw new Error('Selecciona una imagen JPG, PNG o WebP.');}
   }
-  return data;
+  return packCatalog(data);
 }
 function Modal({business, categories, api, onClose, onSaved}) {
   const isNew=!business;
@@ -65,7 +84,7 @@ function Modal({business, categories, api, onClose, onSaved}) {
   function updateProduct(p){setProducts(old=>sorted([...old.filter(x=>x.id!==p.id),p]))}
   function saveProduct(e){e.preventDefault();const form=e.currentTarget;return act(async()=>{const creating=editor==='new';const p=await api(creating?`my-businesses/${business.id}/products/`:`my-products/${editor}/`,creating?'POST':'PATCH',multipart(form));updateProduct(p);setEditor(null);setCatalogSearch('');setFilter('all')},editor==='new'?'Artículo agregado al catálogo.':'Artículo actualizado.')}
   function patchProduct(p,data){return act(async()=>updateProduct(await api(`my-products/${p.id}/`,'PATCH',data)),'Catálogo actualizado.')}
-  const shown=products.filter(p=>(filter==='all'||(filter==='active'&&p.active)||(filter==='hidden'&&!p.active))&&`${p.name} ${p.description||''}`.toLowerCase().includes(catalogSearch.trim().toLowerCase()));
+  const shown=products.filter(p=>(filter==='all'||(filter==='active'&&p.active)||(filter==='hidden'&&!p.active))&&`${p.name} ${sectionFor(p)?.label||''} ${p.description||''}`.toLowerCase().includes(catalogSearch.trim().toLowerCase()));
   const current=products.find(p=>p.id===editor);
   return <dialog ref={dialog} className="bm-dialog" aria-labelledby="bm-title" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div className="bm-dialog-inner">
@@ -78,9 +97,9 @@ function Modal({business, categories, api, onClose, onSaved}) {
         </section>}
         {tab==='catalog'&&<section id="bm-panel-catalog" role="tabpanel" aria-labelledby="bm-tab-catalog" className="bm-panel">
           <div className="bm-catalog-head"><div><h3>Tu catálogo</h3><p>{loading?'Cargando artículos…':`${products.length} artículos · ${products.filter(p=>p.active).length} publicados`}</p></div><button type="button" disabled={busy||loading||!!loadError} onClick={()=>{setEditor('new');setMessage(null)}}><span aria-hidden="true">+</span> Nuevo artículo</button></div>
-          {editor!==null&&<div className="bm-editor" key={editor}><div className="bm-editor-head"><h3>{editor==='new'?'Agregar producto o servicio':`Editar ${current?.name||'artículo'}`}</h3><button type="button" className="icon-button" aria-label="Cerrar formulario de artículo" disabled={busy} onClick={()=>setEditor(null)}><Icon name="x"/></button></div><p className="bm-info"><Icon name="message" size={18}/> Para servicios o ventas por cotización, elige «Por consultar».</p><form onSubmit={saveProduct}><fieldset disabled={busy}><ProductFields product={current||{}} creating={editor==='new'}/></fieldset><div className="bm-form-actions"><button type="button" className="outline" disabled={busy} onClick={()=>setEditor(null)}>Cancelar</button><button disabled={busy}>{busy?'Guardando…':'Guardar artículo'}</button></div></form></div>}
+          {editor!==null&&<div className="bm-editor" key={editor}><div className="bm-editor-head"><h3>{editor==='new'?'Agregar producto o servicio':`Editar ${current?.name||'artículo'}`}</h3><button type="button" className="icon-button" aria-label="Cerrar formulario de artículo" disabled={busy} onClick={()=>setEditor(null)}><Icon name="x"/></button></div><p className="bm-info"><Icon name="message" size={18}/> Elige una sección para mostrar los campos y las acciones de tu categoría.</p><form onSubmit={saveProduct}><fieldset disabled={busy}><ProductFields category={business.category_name} product={current||{}} creating={editor==='new'}/></fieldset><div className="bm-form-actions"><button type="button" className="outline" disabled={busy} onClick={()=>setEditor(null)}>Cancelar</button><button disabled={busy}>{busy?'Guardando…':'Guardar artículo'}</button></div></form></div>}
           <div className="bm-catalog-tools"><label className="bm-search"><Icon name="search" size={19}/><input aria-label="Buscar en catálogo" value={catalogSearch} onChange={e=>setCatalogSearch(e.target.value)} placeholder="Buscar artículos…"/></label><select aria-label="Filtrar catálogo por visibilidad" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Todos</option><option value="active">Publicados</option><option value="hidden">Ocultos</option></select></div>
-          {loading?<div className="bm-loading" role="status">Cargando catálogo…</div>:loadError?<div className="bm-message bad" role="alert"><span>{loadError}</span><button type="button" onClick={()=>setReload(n=>n+1)}>Reintentar</button></div>:shown.length===0?<Empty icon="box" title={products.length?'No hay coincidencias':'Tu catálogo está vacío'} text={products.length?'Prueba otro filtro o búsqueda.':'Agrega tu primer producto o servicio para comenzar.'}/>:<div className="bm-product-grid">{shown.map(p=><article className="bm-product" key={p.id}><Image src={p.image} name={p.name} className="bm-product-image"/><div className="bm-product-body"><span className={`bm-visibility ${p.active?'visible':'hidden'}`}>{p.active?'Publicado':'Oculto'}</span><h3>{p.name}</h3><strong>{money(p.price)}</strong><label className="bm-field"><span>Disponibilidad</span><select disabled={busy} value={p.availability} onChange={e=>patchProduct(p,{availability:e.target.value})}>{Object.entries(availabilityLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><div className="bm-product-actions"><button type="button" className="outline" disabled={busy} onClick={()=>{setEditor(p.id);setMessage(null);requestAnimationFrame(()=>dialog.current?.querySelector('.bm-editor')?.scrollIntoView({block:'nearest'}))}}>Editar</button><button type="button" className="outline" disabled={busy} onClick={()=>patchProduct(p,{active:!p.active})}>{p.active?'Ocultar':'Publicar'}</button></div></div></article>)}</div>}
+          {loading?<div className="bm-loading" role="status">Cargando catálogo…</div>:loadError?<div className="bm-message bad" role="alert"><span>{loadError}</span><button type="button" onClick={()=>setReload(n=>n+1)}>Reintentar</button></div>:shown.length===0?<Empty icon="box" title={products.length?'No hay coincidencias':'Tu catálogo está vacío'} text={products.length?'Prueba otro filtro o búsqueda.':'Agrega tu primer producto o servicio para comenzar.'}/>:<div className="bm-product-grid">{shown.map(p=><article className="bm-product" key={p.id}><Image src={p.image} name={p.name} className="bm-product-image"/><div className="bm-product-body"><span className={`bm-visibility ${p.active?'visible':'hidden'}`}>{p.active?'Publicado':'Oculto'}</span><h3>{p.name}</h3><small>{sectionFor(p)?.label||"General"}</small><strong>{money(p.price)}</strong><label className="bm-field"><span>Disponibilidad</span><select disabled={busy} value={p.availability} onChange={e=>patchProduct(p,{availability:e.target.value})}>{Object.entries(availabilityLabels).filter(([id])=>!contactOnly(p)||id!=="available").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><div className="bm-product-actions"><button type="button" className="outline" disabled={busy} onClick={()=>{setEditor(p.id);setMessage(null);requestAnimationFrame(()=>dialog.current?.querySelector('.bm-editor')?.scrollIntoView({block:'nearest'}))}}>Editar</button><button type="button" className="outline" disabled={busy} onClick={()=>patchProduct(p,{active:!p.active})}>{p.active?'Ocultar':'Publicar'}</button></div></div></article>)}</div>}
         </section>}
       </div>
     </div>

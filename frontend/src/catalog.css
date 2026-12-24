@@ -1,0 +1,77 @@
+.section-editor{background:#f1f7f6;border:1px solid #cde2dd;border-radius:16px;padding:16px;margin-bottom:18px}
+.section-editor p{margin:10px 0;font-size:13px;color:#335e55}
+.sf-store .sf-catalog .section-head small,.sf-store .type-label{color:var(--category);font-weight:800;font-size:12px;letter-spacing:.015em}
+.sf-store .type-label:empty{display:none}
+.sf-store .sf-catalog .section-head h2{margin-top:5px;line-height:1.16;font-size:clamp(23px,3vw,34px)}
+.sf-store .catalog-jump{background:var(--category)}
+.sf-store .section-picker{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.sf-store .section-picker button{background:#fff;border:1px solid #dce2e3;color:#293942;padding:10px 15px;border-radius:14px;min-height:44px;font-size:13px}
+.sf-store .section-picker button[aria-pressed=true],.sf-store .section-picker button:hover:not(:disabled){background:var(--category);border-color:var(--category);color:#fff}
+.section-picker span{font-size:11px;border-radius:20px;background:#82959924;padding:3px 7px}
+.section-picker [aria-pressed=true] span{background:#ffffff26}
+.sf-store .specs{margin:1px 0 6px;display:grid;gap:6px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.specs div{display:flex;justify-content:space-between;gap:7px;border-bottom:1px solid #19283012;padding-bottom:5px}
+.specs dd{margin:0;text-align:right;font-weight:700}
+.specs dt{color:#5d6871}
+.sf-store .sf-catalog .sf-photo-button .sf-picture .sf-placeholder span{display:none}
+.sf-store .sf-catalog .sf-photo-button .sf-picture{background:linear-gradient(135deg,color-mix(in srgb,var(--category) 15%,white),#fff9f3)}
+.sf-store .sf-photo-button .sf-placeholder{color:var(--category)}
+.sf-store .sf-product .sf-price{margin-top:auto;font-size:18px}
+.sf-store .sf-product .sf-product-actions{margin-top:4px}
+.sf-store .sf-product .sf-product-actions button{white-space:normal;min-height:44px}
+.sf-store .sf-product:not(.kind-product) .sf-product-actions button{background:var(--category);border-color:var(--category);color:white}
+.sf-store .request,.request-done{display:grid;gap:10px;background:#f4f7f7;border-radius:16px;padding:16px;color:var(--ink);min-width:0}
+.sf-store .request h3,.sf-store .request-done strong{font-size:17px;color:var(--category);margin:0}
+.sf-store .request p,.sf-store .request-done p{margin:0;font-size:13px;color:#45565c;white-space:pre-line}
+.sf-store .request form{margin:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+.request label{font-weight:650;font-size:13px;min-width:0}
+.request textarea,.request select,.request input{display:block;background:#fff;border:1px solid #d6dfe0;border-radius:10px;width:100%;max-width:100%;padding:10px;margin-top:5px;min-height:44px;color:var(--ink)}
+.request textarea{resize:vertical}
+.request button,.request-done button{background:var(--category)}
+.sf-store .request [role=alert]{color:#b52d17}
+.sf-store .sf-dialog:has(.request) .sf-dialog-body{grid-template-columns:minmax(0,1fr)}
+.sf-store .sf-dialog:has(.request){max-width:min(94vw,540px)}
+.sf-store .sf-dialog:has(.request) .sf-picture{display:none}
+.sf-store .sf-dialog:has(.request) .sf-dialog-info{padding:36px 20px 20px}
+.sf-store.layout-fashion .sf-photo-button .sf-picture{aspect-ratio:4/5}
+.sf-store.layout-fashion .sf-product .specs,.sf-store.layout-menu .sf-product .specs{display:flex;flex-wrap:wrap}
+.sf-store:is(.layout-fashion,.layout-menu) .sf-product .specs div{font-size:11px;padding:5px 8px;border:0;background:#f3f5f6;border-radius:9px;flex-wrap:wrap}
+.sf-store.layout-spec .sf-product .specs{background:#f4f7fa;padding:10px;border-radius:10px}
+.sf-store.layout-compact .sf-product-body{gap:6px}
+.sf-store.layout-compact .sf-product .sf-photo-button .sf-picture{aspect-ratio:1.6}
+.sf-store.layout-care .sf-grid,.sf-store.layout-spec .sf-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.sf-store.layout-care .sf-grid:has(>.sf-product:only-child),.sf-store.layout-spec .sf-grid:has(>.sf-product:only-child){grid-template-columns:minmax(0,410px)}
+.sf-store.layout-care .sf-photo-button .sf-picture{aspect-ratio:2.35}
+.sf-store.layout-care .sf-product:not(.kind-product){border-top:4px solid var(--category)}
+.sf-store.layout-menu .sf-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.sf-store.layout-menu .sf-product{display:grid;grid-template-columns:35% minmax(0,1fr)}
+.sf-store.layout-menu .sf-photo-button .sf-picture{aspect-ratio:auto;height:100%;min-height:150px}
+.sf-store.layout-menu .sf-photo-button .availability{left:5px;top:6px;font-size:10px}
+.sf-store .sf-catalog .sf-filters{flex-wrap:wrap;gap:6px}
+@media(max-width:650px){
+ .sf-store .section-picker{gap:6px}
+ .sf-store .section-picker button{font-size:12px;padding:8px 10px}
+ .sf-store .sf-catalog .section-head{flex-wrap:wrap}
+ .sf-store .sf-catalog .section-head h2{font-size:22px;overflow-wrap:anywhere}
+ .sf-store.layout-menu .sf-product{grid-template-columns:30% minmax(0,1fr)}
+ .sf-store.layout-menu .sf-photo-button .availability{max-width:calc(100% - 8px);left:4px;padding:4px}
+ .sf-store .sf-product .sf-product-actions button{font-size:12px;padding-inline:7px}
+ .sf-store .sf-product .specs div{flex-wrap:wrap;font-size:11px}
+ .sf-store .sf-product .sf-price{font-size:16px}
+ .sf-store .request input,.sf-store .request textarea,.sf-store .request select{font-size:16px}
+}
+.sf-store .stock-choice{display:none}
+.attribute-filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:14px 0}
+.attribute-filters label{flex:0 1 190px;min-width:0;display:grid;gap:5px;font-weight:700;color:var(--category);font-size:12px}
+.attribute-filters select{font-size:14px;font-weight:500;text-overflow:ellipsis}
+.sf-store .sf-count{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-direction:row-reverse}
+.sf-store .sf-count button{color:var(--category);background:none;padding:0 4px;min-height:34px;font-size:13px}
+@media(max-width:700px){
+ .sf-store .sf-catalog .sf-filters{display:none}
+ .sf-store .stock-choice{display:block}
+ .sf-store .sf-catalog .sf-toolbar{grid-template-columns:1fr 1fr;gap:8px}
+ .sf-store .sf-toolbar .catalog-search{grid-column:1/-1}
+ .app-shell .sf-store .sf-catalog .sf-toolbar select,.app-shell .sf-store .attribute-filters select{font-size:13px;padding:9px 6px;min-height:42px}
+ .attribute-filters label{flex:1 1 42%}
+ .sf-store .sf-count{margin:8px 0}
+}

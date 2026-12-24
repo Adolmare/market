@@ -256,7 +256,11 @@ class CommerceTests(APITestCase):
                 self.client.force_authenticate(self.other)
                 self.assertEqual(self.client.get(f'/api/chat-images/{mid}/').status_code,404)
                 self.client.force_authenticate(self.seller)
-                r=self.client.get(f'/api/chat-images/{mid}/');self.assertEqual(r.status_code,200);self.assertEqual(b''.join(r.streaming_content),buf.getvalue());r.close()
+                r = self.client.get(f'/api/chat-images/{mid}/')
+                self.assertEqual(r.status_code, 200)
+                # El cliente de Django cierra la respuesta al agotar el iterador.
+                self.assertEqual(b''.join(r.streaming_content), buf.getvalue())
+                self.assertTrue(r.closed)
             finally: field.storage=old_storage
 
 class OperationsTests(APITestCase):

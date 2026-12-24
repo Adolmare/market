@@ -1,0 +1,548 @@
+{
+  "Restaurantes": {
+    "title": "Menú",
+    "layout": "menu",
+    "color": "#a63817",
+    "search": "Plato o ingrediente",
+    "sections": [
+      {
+        "label": "Platos",
+        "kind": "product",
+        "fields": [
+          "Porción",
+          "Ingredientes"
+        ],
+        "key": "restaurantes.1"
+      },
+      {
+        "label": "Combos",
+        "kind": "product",
+        "fields": [
+          "Personas",
+          "Incluye"
+        ],
+        "key": "restaurantes.2"
+      },
+      {
+        "label": "Bebidas",
+        "kind": "product",
+        "fields": [
+          "Volumen",
+          "Sabor"
+        ],
+        "key": "restaurantes.3"
+      },
+      {
+        "label": "Postres",
+        "kind": "product",
+        "fields": [
+          "Porción",
+          "Ingredientes"
+        ],
+        "key": "restaurantes.4"
+      }
+    ]
+  },
+  "Supermercados": {
+    "title": "Mercado",
+    "layout": "compact",
+    "color": "#126549",
+    "search": "Producto, marca o empaque",
+    "sections": [
+      {
+        "label": "Frutas y verduras",
+        "kind": "product",
+        "fields": [
+          "Peso por unidad de venta",
+          "Presentación"
+        ],
+        "key": "supermercados.1"
+      },
+      {
+        "label": "Despensa",
+        "kind": "product",
+        "fields": [
+          "Contenido",
+          "Marca"
+        ],
+        "key": "supermercados.2"
+      },
+      {
+        "label": "Lácteos",
+        "kind": "product",
+        "fields": [
+          "Contenido",
+          "Presentación"
+        ],
+        "key": "supermercados.3"
+      },
+      {
+        "label": "Aseo",
+        "kind": "product",
+        "fields": [
+          "Contenido",
+          "Uso"
+        ],
+        "key": "supermercados.4"
+      }
+    ]
+  },
+  "Droguerías": {
+    "title": "Salud y cuidado",
+    "layout": "compact",
+    "color": "#225396",
+    "search": "Nombre o presentación",
+    "sections": [
+      {
+        "label": "Cuidado personal",
+        "kind": "product",
+        "fields": [
+          "Contenido",
+          "Presentación"
+        ],
+        "key": "droguerías.1"
+      },
+      {
+        "label": "Higiene",
+        "kind": "product",
+        "fields": [
+          "Unidades",
+          "Formato"
+        ],
+        "key": "droguerías.2"
+      },
+      {
+        "label": "Medicamentos",
+        "kind": "consult",
+        "fields": [
+          "Presentación",
+          "Laboratorio"
+        ],
+        "key": "droguerías.3"
+      },
+      {
+        "label": "Equipos",
+        "kind": "product",
+        "fields": [
+          "Modelo",
+          "Garantía"
+        ],
+        "key": "droguerías.4"
+      }
+    ]
+  },
+  "Ferreterías": {
+    "title": "Materiales y herramientas",
+    "layout": "spec",
+    "color": "#874a08",
+    "search": "Medida, referencia o material",
+    "sections": [
+      {
+        "label": "Herramientas",
+        "kind": "product",
+        "fields": [
+          "Medida",
+          "Material"
+        ],
+        "key": "ferreterías.1"
+      },
+      {
+        "label": "Materiales",
+        "kind": "product",
+        "fields": [
+          "Unidad de venta",
+          "Formato"
+        ],
+        "key": "ferreterías.2"
+      },
+      {
+        "label": "Electricidad",
+        "kind": "product",
+        "fields": [
+          "Referencia",
+          "Medida"
+        ],
+        "key": "ferreterías.3"
+      },
+      {
+        "label": "Cortes a medida",
+        "kind": "estimate",
+        "fields": [
+          "Material",
+          "Unidad de cotización"
+        ],
+        "key": "ferreterías.4"
+      }
+    ]
+  },
+  "Moda y calzado": {
+    "title": "Colección",
+    "layout": "fashion",
+    "color": "#933154",
+    "search": "Talla, color o prenda",
+    "sections": [
+      {
+        "label": "Ropa",
+        "kind": "product",
+        "fields": [
+          "Talla",
+          "Color",
+          "Material"
+        ],
+        "key": "moda.1"
+      },
+      {
+        "label": "Calzado",
+        "kind": "product",
+        "fields": [
+          "Talla",
+          "Color",
+          "Material"
+        ],
+        "key": "moda.2"
+      },
+      {
+        "label": "Accesorios",
+        "kind": "product",
+        "fields": [
+          "Color",
+          "Material"
+        ],
+        "key": "moda.3"
+      },
+      {
+        "label": "Ajustes",
+        "kind": "estimate",
+        "fields": [
+          "Tipo de prenda",
+          "Plazo"
+        ],
+        "key": "moda.4"
+      }
+    ]
+  },
+  "Tecnología": {
+    "title": "Equipos y soporte",
+    "layout": "spec",
+    "color": "#49429f",
+    "search": "Marca, modelo o conexión",
+    "sections": [
+      {
+        "label": "Equipos",
+        "kind": "product",
+        "fields": [
+          "Modelo",
+          "Capacidad",
+          "Garantía"
+        ],
+        "key": "tecnología.1"
+      },
+      {
+        "label": "Accesorios",
+        "kind": "product",
+        "fields": [
+          "Conexión",
+          "Compatible con"
+        ],
+        "key": "tecnología.2"
+      },
+      {
+        "label": "Componentes",
+        "kind": "product",
+        "fields": [
+          "Referencia",
+          "Compatible con"
+        ],
+        "key": "tecnología.3"
+      },
+      {
+        "label": "Soporte técnico",
+        "kind": "estimate",
+        "fields": [
+          "Equipo",
+          "Modalidad"
+        ],
+        "key": "tecnología.4"
+      }
+    ]
+  },
+  "Belleza": {
+    "title": "Tienda y salón",
+    "layout": "fashion",
+    "color": "#982b60",
+    "search": "Producto, tono o tratamiento",
+    "sections": [
+      {
+        "label": "Maquillaje",
+        "kind": "product",
+        "fields": [
+          "Tono",
+          "Contenido"
+        ],
+        "key": "belleza.1"
+      },
+      {
+        "label": "Cabello",
+        "kind": "product",
+        "fields": [
+          "Tipo de cabello",
+          "Contenido"
+        ],
+        "key": "belleza.2"
+      },
+      {
+        "label": "Salón",
+        "kind": "appointment",
+        "fields": [
+          "Duración",
+          "Modalidad"
+        ],
+        "key": "belleza.3"
+      },
+      {
+        "label": "Uñas",
+        "kind": "appointment",
+        "fields": [
+          "Duración",
+          "Incluye"
+        ],
+        "key": "belleza.4"
+      }
+    ]
+  },
+  "Panaderías": {
+    "title": "Panadería y encargos",
+    "layout": "menu",
+    "color": "#864618",
+    "search": "Pan, relleno o porciones",
+    "sections": [
+      {
+        "label": "Pan del día",
+        "kind": "product",
+        "fields": [
+          "Peso",
+          "Ingredientes"
+        ],
+        "key": "panaderías.1"
+      },
+      {
+        "label": "Repostería",
+        "kind": "product",
+        "fields": [
+          "Porciones",
+          "Relleno"
+        ],
+        "key": "panaderías.2"
+      },
+      {
+        "label": "Desayunos",
+        "kind": "product",
+        "fields": [
+          "Personas",
+          "Incluye"
+        ],
+        "key": "panaderías.3"
+      },
+      {
+        "label": "Tortas por encargo",
+        "kind": "estimate",
+        "fields": [
+          "Porciones",
+          "Anticipación"
+        ],
+        "key": "panaderías.4"
+      }
+    ]
+  },
+  "Veterinarias": {
+    "title": "Tienda y atención veterinaria",
+    "layout": "care",
+    "color": "#12665d",
+    "search": "Mascota, artículo o servicio",
+    "sections": [
+      {
+        "label": "Accesorios",
+        "kind": "product",
+        "fields": [
+          "Mascota",
+          "Talla",
+          "Material"
+        ],
+        "key": "veterinarias.1"
+      },
+      {
+        "label": "Alimentos",
+        "kind": "product",
+        "fields": [
+          "Mascota",
+          "Etapa",
+          "Peso"
+        ],
+        "key": "veterinarias.2"
+      },
+      {
+        "label": "Farmacia veterinaria",
+        "kind": "consult",
+        "fields": [
+          "Mascota",
+          "Presentación"
+        ],
+        "key": "veterinarias.3"
+      },
+      {
+        "label": "Consulta veterinaria",
+        "kind": "appointment",
+        "fields": [
+          "Mascota",
+          "Modalidad",
+          "Duración"
+        ],
+        "key": "veterinarias.4"
+      },
+      {
+        "label": "Peluquería",
+        "kind": "appointment",
+        "fields": [
+          "Mascota",
+          "Duración",
+          "Incluye"
+        ],
+        "key": "veterinarias.5"
+      }
+    ]
+  },
+  "Repuestos": {
+    "title": "Piezas y compatibilidad",
+    "layout": "spec",
+    "color": "#394b66",
+    "search": "Referencia, modelo o año",
+    "sections": [
+      {
+        "label": "Moto",
+        "kind": "product",
+        "fields": [
+          "Modelo compatible",
+          "Año",
+          "Referencia"
+        ],
+        "key": "repuestos.1"
+      },
+      {
+        "label": "Carro",
+        "kind": "product",
+        "fields": [
+          "Modelo compatible",
+          "Año",
+          "Referencia"
+        ],
+        "key": "repuestos.2"
+      },
+      {
+        "label": "Lubricantes",
+        "kind": "product",
+        "fields": [
+          "Especificación",
+          "Contenido"
+        ],
+        "key": "repuestos.3"
+      },
+      {
+        "label": "Instalación",
+        "kind": "estimate",
+        "fields": [
+          "Vehículo",
+          "Modalidad"
+        ],
+        "key": "repuestos.4"
+      }
+    ]
+  },
+  "Servicios": {
+    "title": "Servicios y presupuestos",
+    "layout": "care",
+    "color": "#175586",
+    "search": "Especialidad o zona",
+    "sections": [
+      {
+        "label": "Visitas",
+        "kind": "appointment",
+        "fields": [
+          "Zona",
+          "Duración"
+        ],
+        "key": "servicios.1"
+      },
+      {
+        "label": "Presupuestos",
+        "kind": "estimate",
+        "fields": [
+          "Especialidad",
+          "Modalidad"
+        ],
+        "key": "servicios.2"
+      },
+      {
+        "label": "Asesorías",
+        "kind": "appointment",
+        "fields": [
+          "Modalidad",
+          "Duración"
+        ],
+        "key": "servicios.3"
+      },
+      {
+        "label": "Insumos",
+        "kind": "product",
+        "fields": [
+          "Unidad de venta",
+          "Contenido"
+        ],
+        "key": "servicios.4"
+      }
+    ]
+  },
+  "Variedades": {
+    "title": "Regalos y variedades",
+    "layout": "compact",
+    "color": "#704793",
+    "search": "Ocasión, diseño o material",
+    "sections": [
+      {
+        "label": "Regalos",
+        "kind": "product",
+        "fields": [
+          "Ocasión",
+          "Incluye"
+        ],
+        "key": "variedades.1"
+      },
+      {
+        "label": "Hogar",
+        "kind": "product",
+        "fields": [
+          "Medidas",
+          "Material"
+        ],
+        "key": "variedades.2"
+      },
+      {
+        "label": "Papelería",
+        "kind": "product",
+        "fields": [
+          "Formato",
+          "Unidades"
+        ],
+        "key": "variedades.3"
+      },
+      {
+        "label": "Personalizados",
+        "kind": "estimate",
+        "fields": [
+          "Material",
+          "Anticipación"
+        ],
+        "key": "variedades.4"
+      }
+    ]
+  }
+}

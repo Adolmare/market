@@ -381,11 +381,16 @@ class CourierIncidentView(viewsets.ModelViewSet):
 @api_view(['GET'])
 def courier_quarterly_summary(request):
     if not request.user.is_superuser:return Response({'detail':'No autorizado.'},status=403)
-    raw=request.query_params.get('as_of',timezone.now().date().isoformat())
-    try:as_of=date.fromisoformat(raw)
-    except ValueError:return Response({'detail':'Fecha inválida.'},status=400)
-    if as_of>timezone.now().astimezone(ZoneInfo('America/Bogota')).date():return Response({'detail':'La fecha del reporte no puede estar en el futuro.'},status=400)
-    boundary=datetime.combine(as_of,time.max,tzinfo=ZoneInfo('America/Bogota'))
+    tz = ZoneInfo('America/Bogota')
+    today = timezone.localdate(timezone=tz)
+    raw = request.query_params.get('as_of', today.isoformat())
+    try:
+        as_of = date.fromisoformat(raw)
+    except ValueError:
+        return Response({'detail': 'Fecha inválida.'}, status=400)
+    if as_of > today:
+        return Response({'detail': 'La fecha del reporte no puede estar en el futuro.'}, status=400)
+    boundary = datetime.combine(as_of, time.max, tzinfo=tz)
     total=dependent=independent=pending=0
     for profile in CourierWorkProfile.objects.filter(created_at__lte=boundary).select_related('user'):
         event=CourierWorkStatusEvent.objects.filter(user=profile.user,effective_at__lte=boundary).order_by('-effective_at','-id').first()

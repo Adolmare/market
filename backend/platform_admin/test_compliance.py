@@ -94,8 +94,16 @@ class MerchantFinanceTests(APITestCase):
         self.assertIn('no recibe',r.data['notice'])
     def test_partial_payment_validation(self):
         self.client.force_authenticate(self.owner)
-        r=self.client.post(f'/api/platform/businesses/{self.business.pk}/orders/{self.order.pk}/payment/',{'state':'partial','amount_received':14000},format='json')
-        self.assertEqual(r.status_code,400)
+        url = f'/api/platform/businesses/{self.business.pk}/orders/{self.order.pk}/payment/'
+        for amount in (0, self.order.total, self.order.total + 1):
+            with self.subTest(amount=amount):
+                r = self.client.post(url, {'state': 'partial', 'amount_received': amount}, format='json')
+                self.assertEqual(r.status_code, 400, r.data)
+                self.assertFalse(OrderPayment.objects.filter(order=self.order).exists())
+                self.assertFalse(OrderPaymentEvent.objects.filter(payment__order=self.order).exists())
+        r = self.client.post(url, {'state': 'partial', 'amount_received': 7000}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(OrderPayment.objects.get(order=self.order).amount_received, 7000)
 
 class CourierComplianceTests(APITestCase):
     def setUp(self):
@@ -129,17 +137,38 @@ class CourierComplianceTests(APITestCase):
     def test_quarterly_summary_uses_status_history(self):
         from .models import CourierWorkStatusEvent
 
-        self.profile.active = False
-        self.profile.save()
-
-        admin=U.objects.create_superuser('quarterly-admin',password='SafePass!234567')
-        quarterly_courier=U.objects.create_user('quarterly-courier')
-        profile=CourierWorkProfile.objects.create(user=quarterly_courier,relationship_mode='independent',active=True)
-        CourierWorkStatusEvent.objects.create(user=quarterly_courier,relationship_mode='independent',active=True,recorded_by=admin)
+        admin = U.objects.create_superuser('quarterly-admin', password='SafePass!234567')
         self.client.force_authenticate(admin)
-        r=self.client.get('/api/platform/admin/courier-quarterly-summary/')
-        self.assertEqual(r.status_code,200)
-        self.assertEqual(r.data['independent'],1)
+        url = '/api/platform/admin/courier-quarterly-summary/'
+        today = timezone.localdate()
+        yesterday = today - timedelta(days=1)
+        earlier = timezone.now() - timedelta(days=2)
+        # El perfil actual es dependiente. Al cierre de ayer era independiente.
+        CourierWorkProfile.objects.filter(pk=self.profile.pk).update(
+            created_at=earlier, activated_at=earlier, relationship_mode='dependent')
+        for mode, when in [('independent', earlier), ('dependent', timezone.now())]:
+            CourierWorkStatusEvent.objects.create(
+                user=self.courier, relationship_mode=mode, active=True,
+                effective_at=when, recorded_by=admin)
+        for cutoff, mode in [(yesterday, 'independent'), (today, 'dependent')]:
+            with self.subTest(cutoff=cutoff):
+                r = self.client.get(url, {'as_of': cutoff.isoformat()})
+                self.assertEqual(r.status_code, 200, r.data)
+                self.assertEqual(r.data['active_total'], 1)
+                self.assertEqual(r.data[mode], 1)
+
+    def test_quarterly_default_uses_bogota_evening(self):
+        from datetime import datetime
+        from unittest.mock import patch
+
+        admin = U.objects.create_superuser('evening-admin', password='SafePass!234567')
+        self.client.force_authenticate(admin)
+        url = '/api/platform/admin/courier-quarterly-summary/'
+        with patch('platform_admin.api.timezone.now', return_value=datetime.fromisoformat('2026-04-01T01:00:00+00:00')):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, r.data)
+            self.assertEqual(str(r.data['as_of']), '2026-03-31')
+            self.assertEqual(self.client.get(url, {'as_of': '2026-04-01'}).status_code, 400)
 
     def test_courier_can_request_human_review(self):
         self.client.force_authenticate(self.courier)

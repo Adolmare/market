@@ -42,6 +42,13 @@ class Product(models.Model):
     image = models.ImageField(upload_to="products/", blank=True)
     active = models.BooleanField(default=True)
     moderation_blocked = models.BooleanField(default=False)
+    catalog = models.JSONField(default=dict, blank=True)
+
+    @property
+    def requires_contact(self):
+        from .catalog import requires_contact
+        return requires_contact(self.catalog)
+
     sku = models.CharField(max_length=80, blank=True)
     family = models.CharField(max_length=150, blank=True)
     variant = models.CharField(max_length=100, blank=True)
